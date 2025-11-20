@@ -4,6 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import Drone3D from '@/components/Drone3D';
+import IntroAnimation from '@/components/IntroAnimation';
 import { 
   Phone, 
   Menu, 
@@ -60,6 +62,8 @@ interface UseCase {
 }
 
 const Index = () => {
+  const [showIntro, setShowIntro] = useState(true);
+  const [contentSlide, setContentSlide] = useState(false); // Starts false so content is off-screen
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerScrolled, setHeaderScrolled] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -71,6 +75,16 @@ const Index = () => {
     message: '',
     service: ''
   });
+
+  const handleIntroComplete = () => {
+    // Immediately start showing main content (overlap with intro fadeout)
+    setContentSlide(true);
+    document.body.classList.add('loaded');
+    // Keep intro overlay for smooth transition, then remove
+    setTimeout(() => {
+      setShowIntro(false);
+    }, 1500); // Longer to match slower fade
+  };
 
   const products: Product[] = [
     {
@@ -233,7 +247,22 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      {/* Intro Animation */}
+      {showIntro && <IntroAnimation onComplete={handleIntroComplete} />}
+      
+      {/* Main Content with smooth fade animation - starts with black background */}
+      <div 
+        className={`min-h-screen text-foreground ${
+          contentSlide ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{ 
+          transition: 'opacity 1500ms ease-in-out', // Slower fade-in
+          overflowX: 'hidden',
+          width: '100vw',
+          backgroundColor: 'hsl(var(--background))'
+        }}
+      >
       {/* Top Promo Bar */}
       <div className="bg-primary text-primary-foreground py-2 px-4">
         <div className="container mx-auto flex justify-between items-center text-sm">
@@ -310,28 +339,30 @@ const Index = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative h-[70vh] md:h-screen overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60 z-10" />
-        <img
-          src="https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=1920&h=1080&fit=crop"
-          alt="Drone aerial view"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="relative z-20 container mx-auto px-4 h-full flex items-center">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 leading-tight">
-              REEZATHAN AERIAL AND ENERGY SYSTEM PRIVATE LIMITED
-            </h1>
-            <p className="text-xl md:text-2xl text-white/90 mb-8">
-              Advanced Drone Solutions for Surveying, Inspection, Energy & Aerial Intelligence
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="text-lg">
-                Explore Services
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg bg-white/10 backdrop-blur-sm text-white border-white hover:bg-white hover:text-foreground">
-                Buy Drones
-              </Button>
+      <section className="relative min-h-[70vh] md:h-screen overflow-hidden bg-black">
+        <div className="relative z-20 container mx-auto px-4 h-full flex items-center py-8 md:py-0">
+          <div className="grid md:grid-cols-2 gap-8 w-full items-center">
+            {/* Left side - Text content */}
+            <div className="text-white order-2 md:order-1">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 leading-tight">
+                REEZATHAN AERIAL AND ENERGY SYSTEM PRIVATE LIMITED
+              </h1>
+              <p className="text-lg sm:text-xl md:text-2xl text-white/90 mb-8">
+                Advanced Drone Solutions for Surveying, Inspection, Energy & Aerial Intelligence
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" className="text-lg">
+                  Explore Services
+                </Button>
+                <Button size="lg" variant="outline" className="text-lg bg-white/10 backdrop-blur-sm text-white border-white hover:bg-white hover:text-foreground">
+                  Buy Drones
+                </Button>
+              </div>
+            </div>
+            
+            {/* Right side - 3D Drone Model */}
+            <div className="w-full h-[300px] sm:h-[400px] md:h-full md:min-h-[600px] order-1 md:order-2">
+              <Drone3D />
             </div>
           </div>
         </div>
@@ -786,7 +817,8 @@ const Index = () => {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 };
 
